@@ -443,10 +443,19 @@ function generateAssignments(tasks) {
 
 // ==================== 主函数 ====================
 export async function seedDatabase(db) {
-  const areaCount = await db.areas.count()
-  if (areaCount > 0) return // 已初始化
+  const [areaCount, userCount, accommodationCount, taskCount, assignmentCount] = await Promise.all([
+    db.areas.count(),
+    db.users.count(),
+    db.accommodations.count(),
+    db.censusTasks.count(),
+    db.censusAssignments.count(),
+  ])
 
-  console.log('[Seed] 开始初始化演示数据...')
+  if (areaCount > 0 && userCount > 0 && accommodationCount > 0 && taskCount > 0 && assignmentCount > 0) {
+    return // 已完整初始化
+  }
+
+  console.log('[Seed] 开始补齐演示数据...')
 
   const users = await generateUsers()
   const accommodations = generateAccommodations()
@@ -454,13 +463,13 @@ export async function seedDatabase(db) {
   const assignments = generateAssignments(tasks)
 
   await db.transaction('rw', db.areas, db.users, db.accommodations, db.censusTasks, db.censusAssignments, db.censusRecords, async () => {
-    await db.areas.bulkAdd(AREA_DATA)
-    await db.users.bulkAdd(users)
-    await db.accommodations.bulkAdd(accommodations)
-    await db.censusTasks.bulkAdd(tasks)
-    await db.censusAssignments.bulkAdd(assignments)
+    if (areaCount === 0) await db.areas.bulkPut(AREA_DATA)
+    if (userCount === 0) await db.users.bulkPut(users)
+    if (accommodationCount === 0) await db.accommodations.bulkPut(accommodations)
+    if (taskCount === 0) await db.censusTasks.bulkPut(tasks)
+    if (assignmentCount === 0) await db.censusAssignments.bulkPut(assignments)
     // 普查记录暂不生成，由用户填报时创建
   })
 
-  console.log(`[Seed] 初始化完成：${AREA_DATA.length}个区域, ${users.length}个用户, ${accommodations.length}个住宿单位, ${tasks.length}个普查任务, ${assignments.length}个分配记录`)
+  console.log(`[Seed] 演示数据就绪：${AREA_DATA.length}个区域, ${users.length}个用户, ${accommodations.length}个住宿单位, ${tasks.length}个普查任务, ${assignments.length}个分配记录`)
 }

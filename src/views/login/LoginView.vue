@@ -6,7 +6,7 @@
         <h1>住宿业普查管理系统</h1>
         <p>文化和旅游厅</p>
       </div>
-      <el-form ref="formRef" :model="form" :rules="rules" class="login-form" @keyup.enter="handleLogin">
+      <el-form ref="formRef" :model="form" :rules="rules" class="login-form" @submit.prevent="handleLogin" @keyup.enter="handleLogin">
         <el-form-item prop="username">
           <el-input v-model="form.username" placeholder="请输入用户名" prefix-icon="User" size="large" />
         </el-form-item>
@@ -14,7 +14,7 @@
           <el-input v-model="form.password" type="password" placeholder="请输入密码" prefix-icon="Lock" size="large" show-password />
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" size="large" :loading="loading" class="login-btn" @click="handleLogin">
+          <el-button type="primary" native-type="submit" size="large" :loading="loading" class="login-btn" @click="handleLogin">
             登 录
           </el-button>
         </el-form-item>
@@ -54,6 +54,7 @@ const rules = {
 }
 
 async function handleLogin() {
+  if (loading.value) return
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) return
 

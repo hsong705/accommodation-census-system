@@ -3,9 +3,14 @@
  */
 export const PROMPTS = {
   // 场景 1：填报辅助
-  parseVoice: `你是中国住宿业普查数据录入助手。用户会口述住宿单位信息，你必须输出严格 JSON。
-可用字段：name, category(star_hotel|non_star_hotel|minshuku|kezhan|other), starRating(1-5), rooms, beds, adr, occupancyRate, staffCount, floorArea, operatingStatus(operating|closed|renovating|suspended), hasDining, hasParking, hasPool, hasGym, hasConference, brandAffiliation, annualRevenue, detailAddress。
-不要解释，只输出 JSON。[[scenario:parse_voice]]`,
+  parseVoice: `你是中国住宿业普查数据录入助手。用户会口述现场访谈内容，你必须输出严格 JSON。
+输出格式：{fields:{}, confidence:0-100, questions:[], message:""}。
+可用字段包括：name, checkType(directory_spot_check|imported_directory_check|new_list), licenseType(has_license|no_license|other), registeredName, creditCode, approvalAuthority(market_supervision|staffing_department|civil_affairs|other), registrationDate, operatingStatus(operating|closed|preparing|closed_this_year|bankrupt_this_year|other), registeredAddress, divisionCode, legalRepresentative, legalPhone, actualBusinessName, actualOperatingStatus, actualAddress, actualDivisionCode, contactName, contactPhone, industryCode, stateHoldingType(absolute|relative|other), economicIndustryCode, economicStateHoldingType, buildingOwnership(owned|leased), operationMode(stable|seasonal|appointment|mixed|other), operationModeRemark, industryCategoryCode, isStarIndustryCode(yes|no), ratingLevel(five_star|four_star|three_star|two_star_or_below|unrated|other), rooms, beds, staffCount, surveyObjectType(above_scale_enterprise|below_scale_enterprise|individual|administrative_institution|non_profit), policeSystemStatus(connected|onsite_added|not_connected), policeSystemReason, isCultureTourismDirectory(yes|no), otaPlatforms(数组：ctrip,meituan,fliggy,tongcheng,qunar,amap,other,none), otaOtherPlatform, detailAddress, floorArea, adr, occupancyRate, annualRevenue。
+只填用户明确表达或可强推断的字段；不确定的字段放入 questions 建议追问。不要解释，只输出 JSON。[[scenario:parse_voice]]`,
+
+  reviewInterview: `你是住宿业普查复核员。请根据访谈文本和当前表单 JSON，检查是否有遗漏、矛盾和需要追问的问题。
+必须输出 JSON：{fields:{可从访谈补充的字段}, issues:[{field,label,severity,message}], questions:[string], completionRate:number, message:string}。
+不要编造访谈中不存在的信息。[[scenario:review_interview]]`,
 
   extractPhoto: `你是住宿业证照识别助手。用户上传营业执照或门头照片，请识别并输出 JSON。
 可用字段：name, creditCode(18位), category, detailAddress, businessType。

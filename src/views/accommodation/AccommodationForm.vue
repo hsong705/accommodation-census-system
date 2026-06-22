@@ -29,6 +29,33 @@
       <QualityBrandForm v-model="form" style="margin-top: 16px;" />
       <ComplianceSafetyForm v-model="form" style="margin-top: 16px;" />
 
+      <el-card header="采集字段与访谈复核" shadow="never" style="margin-top: 16px;">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+          <AiVoiceInput mode="interview" continuous show-transcript @fields-extracted="handleAiFields" @transcript-captured="appendTranscript" />
+          <span style="color: #909399; font-size: 13px;">手机访谈内容会自动追加为普查记录，并尝试回填字段</span>
+        </div>
+        <AiInterviewReviewPanel :transcript="form.interviewTranscript" :form-data="form" @apply-fields="handleAiFields" style="margin-bottom: 16px;" />
+        <el-collapse>
+          <el-collapse-item v-for="module in collectionModules" :key="module.key" :title="module.title" :name="module.key">
+            <el-row :gutter="16">
+              <el-col v-for="field in fieldsByModule(module.key)" :key="field.key" :span="field.type === 'textarea' ? 24 : 12">
+                <el-form-item :label="field.label" :prop="field.key">
+                  <el-select v-if="field.type === 'select'" v-model="form[field.key]" placeholder="请选择" style="width: 100%;">
+                    <el-option v-for="opt in field.options || []" :key="opt.value" :label="opt.label" :value="opt.value" />
+                  </el-select>
+                  <el-checkbox-group v-else-if="field.type === 'checkbox'" v-model="form[field.key]">
+                    <el-checkbox v-for="opt in field.options || []" :key="opt.value" :label="opt.value">{{ opt.label }}</el-checkbox>
+                  </el-checkbox-group>
+                  <el-input v-else-if="field.type === 'textarea'" v-model="form[field.key]" type="textarea" :rows="2" />
+                  <el-input v-else-if="['photo', 'photos', 'signature'].includes(field.type)" :model-value="mediaSummary(form[field.key], field)" readonly />
+                  <el-input v-else v-model="form[field.key]" :type="field.type === 'number' ? 'number' : field.type === 'date' ? 'date' : 'text'" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-collapse-item>
+        </el-collapse>
+      </el-card>
+
       <div style="margin-top: 20px; text-align: center;">
         <el-button @click="router.push('/accommodation')">取消</el-button>
         <el-button type="primary" :loading="submitting" @click="handleSubmit">
@@ -53,6 +80,8 @@ import ComplianceSafetyForm from '@/components/accommodation/ComplianceSafetyFor
 import AiVoiceInput from '@/components/ai/AiVoiceInput.vue'
 import AiPhotoExtract from '@/components/ai/AiPhotoExtract.vue'
 import AiAnomalyAlert from '@/components/ai/AiAnomalyAlert.vue'
+import AiInterviewReviewPanel from '@/components/ai/AiInterviewReviewPanel.vue'
+import { COLLECTION_DEFAULT_FORM, COLLECTION_MODULES, getFieldsByModule, normalizeArray } from '@/utils/collectionFields'
 
 const route = useRoute()
 const router = useRouter()
@@ -62,18 +91,11 @@ const isEdit = computed(() => !!route.params.id)
 const formRef = ref(null)
 const submitting = ref(false)
 
-const defaultForm = {
-  name: '', creditCode: '', category: '', provinceCode: '530000', cityCode: '', countyCode: '',
-  detailAddress: '', businessType: '', licenseStatus: '', openDate: '', operatingStatus: 'operating',
-  rooms: 0, beds: 0, floorArea: 0, hasDining: false, hasConference: false, hasParking: false,
-  hasPool: false, hasGym: false, hasAccessibility: false, fireSafetyCertified: false,
-  occupancyRate: 0, adr: 0, revpar: 0, annualRevenue: 0, staffCount: 0, guestSourceMarkets: '[]',
-  starRating: null, brandAffiliation: '', onlineRating: 0, complaintCount: 0, certifications: '[]',
-  specialPermits: '[]', fireInspection: '', healthPermit: '', safetyIncidents: 0, hasEmergencyPlan: false,
-  longitude: null, latitude: null,
-}
+const defaultForm = { ...COLLECTION_DEFAULT_FORM }
+const collectionModules = COLLECTION_MODULES
 
 const form = reactive({ ...defaultForm })
+const fieldsByModule = getFieldsByModule
 
 const rules = {
   name: [{ required: true, message: '请输入单位名称', trigger: 'blur' }],
@@ -90,6 +112,18 @@ onMounted(async () => {
     }
   }
 })
+
+function appendTranscript(text) {
+  if (!text) return
+  form.interviewTranscript = [form.interviewTranscript, `【${new Date().toLocaleString()}】${text}`].filter(Boolean).join('\n')
+}
+
+function mediaSummary(value, field) {
+  if (field.type === 'photos') return `${normalizeArray(value).length} 张`
+  if (field.type === 'photo') return value ? '已上传' : '未上传'
+  if (field.type === 'signature') return value ? '已签名' : '未签名'
+  return ''
+}
 
 // AI 字段填充
 function handleAiFields(fields) {

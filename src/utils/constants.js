@@ -126,3 +126,112 @@ export const CERTIFICATION_OPTIONS = ['绿色饭店', '金叶级绿色饭店', '
 
 // 区域级别
 export const AREA_LEVEL = { 1: '省级', 2: '市级', 3: '县级' }
+
+// 采集系统：核查类型
+export const CHECK_TYPE_OPTIONS = [
+  { value: 'directory_spot_check', label: '确定名录抽查' },
+  { value: 'imported_directory_check', label: '导入名录核查' },
+  { value: 'new_list', label: '新增名单' },
+]
+export const CHECK_TYPE_MAP = Object.fromEntries(CHECK_TYPE_OPTIONS.map(o => [o.value, o.label]))
+
+// 采集系统：执照类型
+export const LICENSE_TYPE_OPTIONS = [
+  { value: 'has_license', label: '有营业执照或同等效力执照' },
+  { value: 'no_license', label: '无营业执照或同等效力执照' },
+  { value: 'other', label: '其他' },
+]
+export const LICENSE_TYPE_MAP = Object.fromEntries(LICENSE_TYPE_OPTIONS.map(o => [o.value, o.label]))
+
+// 采集系统：注册/批准机关
+export const APPROVAL_AUTHORITY_OPTIONS = [
+  { value: 'market_supervision', label: '市场监管部门' },
+  { value: 'staffing_department', label: '编制部门' },
+  { value: 'civil_affairs', label: '民政部门' },
+  { value: 'other', label: '其他' },
+]
+export const APPROVAL_AUTHORITY_MAP = Object.fromEntries(APPROVAL_AUTHORITY_OPTIONS.map(o => [o.value, o.label]))
+
+// 采集系统：文档版经营状态
+export const COLLECTION_OPERATING_STATUS_OPTIONS = [
+  { value: 'operating', label: '营业', type: 'success' },
+  { value: 'closed', label: '停业（歇业）', type: 'danger' },
+  { value: 'preparing', label: '筹建', type: 'warning' },
+  { value: 'closed_this_year', label: '当年关闭', type: 'info' },
+  { value: 'bankrupt_this_year', label: '当年破产', type: 'danger' },
+  { value: 'other', label: '其他', type: 'info' },
+]
+export const COLLECTION_OPERATING_STATUS_MAP = Object.fromEntries(COLLECTION_OPERATING_STATUS_OPTIONS.map(o => [o.value, o.label]))
+
+// 采集系统：国有经济控股情况
+export const STATE_HOLDING_OPTIONS = [
+  { value: 'absolute', label: '绝对控股' },
+  { value: 'relative', label: '相对控股' },
+  { value: 'other', label: '其他（含非国有）' },
+]
+export const STATE_HOLDING_MAP = Object.fromEntries(STATE_HOLDING_OPTIONS.map(o => [o.value, o.label]))
+
+// 采集系统：建筑物权属
+export const BUILDING_OWNERSHIP_OPTIONS = [
+  { value: 'owned', label: '自有' },
+  { value: 'leased', label: '租赁' },
+]
+export const BUILDING_OWNERSHIP_MAP = Object.fromEntries(BUILDING_OWNERSHIP_OPTIONS.map(o => [o.value, o.label]))
+
+// 采集系统：经营形式
+export const OPERATION_MODE_OPTIONS = [
+  { value: 'stable', label: '常年稳定经营' },
+  { value: 'seasonal', label: '季节性/阶段性经营' },
+  { value: 'appointment', label: '间歇/预约制经营' },
+  { value: 'mixed', label: '混合型经营（常年稳定+旺季扩容）' },
+  { value: 'other', label: '其他' },
+]
+export const OPERATION_MODE_MAP = Object.fromEntries(OPERATION_MODE_OPTIONS.map(o => [o.value, o.label]))
+
+// 采集系统：等级评定
+export const RATING_LEVEL_OPTIONS = [
+  { value: 'five_star', label: '五星级' },
+  { value: 'four_star', label: '四星级' },
+  { value: 'three_star', label: '三星级' },
+  { value: 'two_star_or_below', label: '二星级及以下' },
+  { value: 'unrated', label: '未评定' },
+  { value: 'other', label: '其他' },
+]
+export const RATING_LEVEL_MAP = Object.fromEntries(RATING_LEVEL_OPTIONS.map(o => [o.value, o.label]))
+
+// 采集系统：调查对象类型
+export const SURVEY_OBJECT_TYPE_OPTIONS = [
+  { value: 'above_scale_enterprise', label: '规模以上企业' },
+  { value: 'below_scale_enterprise', label: '规模以下企业' },
+  { value: 'individual', label: '个体户' },
+  { value: 'administrative_institution', label: '行政事业单位' },
+  { value: 'non_profit', label: '民间非营利组织' },
+]
+export const SURVEY_OBJECT_TYPE_MAP = Object.fromEntries(SURVEY_OBJECT_TYPE_OPTIONS.map(o => [o.value, o.label]))
+
+// 采集系统：公安旅馆治安系统接入情况
+export const POLICE_SYSTEM_STATUS_OPTIONS = [
+  { value: 'connected', label: '原来已接入' },
+  { value: 'onsite_added', label: '现场已新增录入公安系统' },
+  { value: 'not_connected', label: '还未接入公安系统' },
+]
+export const POLICE_SYSTEM_STATUS_MAP = Object.fromEntries(POLICE_SYSTEM_STATUS_OPTIONS.map(o => [o.value, o.label]))
+
+export const YES_NO_OPTIONS = [
+  { value: 'yes', label: '是' },
+  { value: 'no', label: '否' },
+]
+export const YES_NO_MAP = Object.fromEntries(YES_NO_OPTIONS.map(o => [o.value, o.label]))
+
+// 采集系统：OTA 平台
+export const OTA_PLATFORM_OPTIONS = [
+  { value: 'ctrip', label: '携程' },
+  { value: 'meituan', label: '美团' },
+  { value: 'fliggy', label: '飞猪' },
+  { value: 'tongcheng', label: '同程旅行' },
+  { value: 'qunar', label: '去哪儿' },
+  { value: 'amap', label: '高德' },
+  { value: 'other', label: '其他平台' },
+  { value: 'none', label: '均未接入任何线上平台' },
+]
+export const OTA_PLATFORM_MAP = Object.fromEntries(OTA_PLATFORM_OPTIONS.map(o => [o.value, o.label]))

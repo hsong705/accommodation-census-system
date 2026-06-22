@@ -72,3 +72,43 @@ export function validatePassword(rule, value, callback) {
     callback()
   }
 }
+
+/**
+ * 统一社会信用代码或组织机构代码校验
+ */
+export function validateCreditOrOrgCode(rule, value, callback) {
+  if (!value) return callback()
+  if (!/^([0-9A-Z]{18}|[0-9A-Z]{9})$/.test(String(value))) {
+    callback(new Error('请输入18位统一社会信用代码或9位组织机构代码'))
+  } else {
+    callback()
+  }
+}
+
+/**
+ * 12位区划代码校验
+ */
+export function validateDivisionCode(rule, value, callback) {
+  if (!value) return callback()
+  if (!/^\d{12}$/.test(String(value))) {
+    callback(new Error('请输入12位数字区划代码'))
+  } else {
+    callback()
+  }
+}
+
+/**
+ * 4位行业代码校验
+ */
+export function validateIndustryCode(rule, value, callback) {
+  if (!value) return callback()
+  if (!/^\d{4}$/.test(String(value))) {
+    callback(new Error('请输入4位数字行业代码'))
+  } else {
+    callback()
+  }
+}
+
+export function hasUploadedImage(value) {
+  return !!value || (Array.isArray(value) && value.length > 0)
+}

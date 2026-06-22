@@ -3,6 +3,34 @@ import { ref } from 'vue'
 import db from '@/db'
 import { useAuthStore } from './auth'
 import { inUserScope } from '@/utils/dataScope'
+import { COLLECTION_DEFAULT_FORM, normalizeArray } from '@/utils/collectionFields'
+
+function normalizeAccommodationData(data = {}) {
+  const normalized = {
+    ...COLLECTION_DEFAULT_FORM,
+    ...data,
+  }
+
+  for (const key of ['guestSourceMarkets', 'certifications', 'specialPermits', 'ocrFilledFields']) {
+    normalized[key] = JSON.stringify(normalizeArray(normalized[key]))
+  }
+
+  for (const key of ['otaPlatforms', 'doorPhotos', 'inspectorDoorPhotos']) {
+    normalized[key] = normalizeArray(normalized[key])
+  }
+
+  if (!normalized.registeredName && normalized.name) normalized.registeredName = normalized.name
+  if (!normalized.actualBusinessName && normalized.name) normalized.actualBusinessName = normalized.name
+  if (!normalized.actualOperatingStatus && normalized.operatingStatus) normalized.actualOperatingStatus = normalized.operatingStatus
+  if (!normalized.actualAddress && normalized.detailAddress) normalized.actualAddress = normalized.detailAddress
+  if (!normalized.registeredAddress && normalized.detailAddress) normalized.registeredAddress = normalized.detailAddress
+  if (!normalized.actualDivisionCode && normalized.divisionCode) normalized.actualDivisionCode = normalized.divisionCode
+  if (!normalized.economicIndustryCode && normalized.industryCode) normalized.economicIndustryCode = normalized.industryCode
+  if (!normalized.industryCategoryCode && normalized.industryCode) normalized.industryCategoryCode = normalized.industryCode
+  normalized.reviewStatus = normalized.reviewStatus || 'draft'
+
+  return normalized
+}
 
 export const useAccommodationStore = defineStore('accommodation', () => {
   const list = ref([])
@@ -84,26 +112,28 @@ export const useAccommodationStore = defineStore('accommodation', () => {
   async function create(data) {
     const auth = useAuthStore()
     const now = new Date().toISOString()
+    const cleaned = normalizeAccommodationData(data)
     const id = await db.accommodations.add({
-      ...data,
+      ...cleaned,
       createdBy: auth.currentUser?.id,
       updatedBy: null,
       createdAt: now,
       updatedAt: now,
     })
-    await logOperation('create', id, `新增住宿单位：${data.name}`)
+    await logOperation('create', id, `新增住宿单位：${cleaned.name}`)
     return id
   }
 
   async function update(id, data) {
     const auth = useAuthStore()
     const now = new Date().toISOString()
+    const cleaned = normalizeAccommodationData(data)
     await db.accommodations.update(Number(id), {
-      ...data,
+      ...cleaned,
       updatedBy: auth.currentUser?.id,
       updatedAt: now,
     })
-    await logOperation('update', id, `更新住宿单位：${data.name}`)
+    await logOperation('update', id, `更新住宿单位：${cleaned.name}`)
   }
 
   async function remove(id) {
@@ -116,14 +146,22 @@ export const useAccommodationStore = defineStore('accommodation', () => {
     const auth = useAuthStore()
     const now = new Date().toISOString()
     const items = rows.map(row => ({
-      ...row,
-      provinceCode: '530000',
+      ...normalizeAccommodationData(row),
+      provinceCode: row.provinceCode || '530000',
       createdBy: auth.currentUser?.id,
       createdAt: now,
       updatedAt: now,
     }))
     await db.accommodations.bulkAdd(items)
     await logOperation('import', null, `批量导入${items.length}条住宿单位`)
+  }
+
+  async function findDuplicateCode(code, excludeId) {
+    if (!code) return null
+    const item = await db.accommodations.where('creditCode').equals(String(code).trim()).first()
+    if (!item) return null
+    if (excludeId && Number(item.id) === Number(excludeId)) return null
+    return item
   }
 
   function resetFilters() {
@@ -146,6 +184,6 @@ export const useAccommodationStore = defineStore('accommodation', () => {
 
   return {
     list, total, currentDetail, filters, pagination, sortConfig, loading,
-    fetchList, fetchDetail, create, update, remove, batchImport, resetFilters,
+    fetchList, fetchDetail, create, update, remove, batchImport, findDuplicateCode, resetFilters,
   }
 })

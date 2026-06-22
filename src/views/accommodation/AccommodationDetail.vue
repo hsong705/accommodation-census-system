@@ -67,7 +67,7 @@
       </el-card>
 
       <!-- 合规与安全 -->
-      <el-card header="合规与安全" shadow="never">
+      <el-card header="合规与安全" shadow="never" style="margin-bottom: 16px;">
         <el-descriptions :column="3" border>
           <el-descriptions-item label="消防验收">
             <StatusTag :value="detail.fireInspection" :options="FIRE_INSPECTION_OPTIONS" />
@@ -81,6 +81,26 @@
         </el-descriptions>
       </el-card>
 
+      <el-card header="采集字段与复核记录" shadow="never">
+        <el-descriptions :column="3" border style="margin-bottom: 12px;">
+          <el-descriptions-item label="完整度">{{ completeness.completionRate }}%</el-descriptions-item>
+          <el-descriptions-item label="复核状态">{{ detail.reviewStatus || 'draft' }}</el-descriptions-item>
+          <el-descriptions-item label="待复核项">{{ completeness.issues.length }}项</el-descriptions-item>
+          <el-descriptions-item label="语音访谈记录" :span="3">
+            <pre class="transcript">{{ detail.interviewTranscript || '暂无' }}</pre>
+          </el-descriptions-item>
+        </el-descriptions>
+        <el-collapse>
+          <el-collapse-item v-for="module in collectionModules" :key="module.key" :title="module.title" :name="module.key">
+            <el-descriptions :column="3" border>
+              <el-descriptions-item v-for="field in fieldsByModule(module.key)" :key="field.key" :label="field.label">
+                {{ displayCollectionValue(detail[field.key], field) }}
+              </el-descriptions-item>
+            </el-descriptions>
+          </el-collapse-item>
+        </el-collapse>
+      </el-card>
+
       <div style="margin-top: 20px; text-align: right;" v-if="authStore.hasPermission('accommodation:update')">
         <el-button type="primary" @click="router.push(`/accommodation/${detail.id}/edit`)">编辑</el-button>
       </div>
@@ -89,12 +109,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAccommodationStore } from '@/stores/accommodation'
 import { useAuthStore } from '@/stores/auth'
 import { useAreaStore } from '@/stores/area'
 import { CATEGORY_MAP, OPERATING_STATUS_OPTIONS, LICENSE_STATUS_OPTIONS, FIRE_INSPECTION_OPTIONS, HEALTH_PERMIT_OPTIONS } from '@/utils/constants'
+import { COLLECTION_MODULES, getFieldsByModule, normalizeArray } from '@/utils/collectionFields'
+import { checkCollectionCompleteness } from '@/utils/completeness'
 import { formatNumber } from '@/utils/formatters'
 import CategoryTag from '@/components/common/CategoryTag.vue'
 import StatusTag from '@/components/common/StatusTag.vue'
@@ -107,10 +129,25 @@ const areaStore = useAreaStore()
 
 const detail = ref(null)
 const loading = ref(true)
+const collectionModules = COLLECTION_MODULES
+const fieldsByModule = getFieldsByModule
+const completeness = computed(() => detail.value ? checkCollectionCompleteness(detail.value) : { completionRate: 0, issues: [] })
 
 function parseJsonArray(str) {
   if (!str) return []
   try { return JSON.parse(str) } catch { return [] }
+}
+
+function displayCollectionValue(value, field) {
+  if (field.type === 'photos') return `${normalizeArray(value).length} 张`
+  if (field.type === 'photo') return value ? '已上传' : '未上传'
+  if (field.type === 'signature') return value ? '已签名' : '未签名'
+  if (field.type === 'checkbox') {
+    const map = Object.fromEntries((field.options || []).map(o => [o.value, o.label]))
+    return normalizeArray(value).map(v => map[v] || v).join('、') || '未填写'
+  }
+  if (field.type === 'select') return (field.options || []).find(o => o.value === value)?.label || value || '未填写'
+  return value === null || value === undefined || value === '' ? '未填写' : String(value)
 }
 
 onMounted(async () => {
@@ -119,3 +156,12 @@ onMounted(async () => {
   loading.value = false
 })
 </script>
+
+<style scoped>
+.transcript {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+  color: #606266;
+}
+</style>

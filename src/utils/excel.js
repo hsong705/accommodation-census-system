@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx'
 import { saveAs } from 'file-saver'
 import { CATEGORY_MAP, OPERATING_STATUS_MAP, LICENSE_STATUS_MAP, FIRE_INSPECTION_MAP, HEALTH_PERMIT_MAP } from './constants'
+import { COLLECTION_FIELDS, normalizeArray } from './collectionFields'
 
 /**
  * 导出数据为 Excel 文件
@@ -102,13 +103,33 @@ export const ACCOMMODATION_EXPORT_COLUMNS = [
   { key: 'healthPermit', title: '卫生许可', width: 10, formatter: (v) => HEALTH_PERMIT_MAP[v] || v },
   { key: 'safetyIncidents', title: '安全事故数', width: 10 },
   { key: 'hasEmergencyPlan', title: '应急预案', width: 8, formatter: (v) => v ? '是' : '否' },
+  ...COLLECTION_FIELDS
+    .filter(field => !['photo', 'photos', 'signature'].includes(field.type))
+    .map(field => ({ key: field.key, title: field.label, width: 16, formatter: (v) => formatCollectionValue(v, field) })),
+  ...COLLECTION_FIELDS
+    .filter(field => ['photo', 'photos', 'signature'].includes(field.type))
+    .map(field => ({ key: field.key, title: field.label, width: 14, formatter: (v) => formatCollectionValue(v, field) })),
 ]
+
+function formatCollectionValue(value, field) {
+  if (field.type === 'photos') return `${normalizeArray(value).length} 张`
+  if (field.type === 'photo') return value ? '已上传' : '未上传'
+  if (field.type === 'signature') return value ? '已签名' : '未签名'
+  if (field.type === 'checkbox') {
+    const map = Object.fromEntries((field.options || []).map(o => [o.value, o.label]))
+    return normalizeArray(value).map(v => map[v] || v).join('、')
+  }
+  if (field.type === 'select') return (field.options || []).find(o => o.value === value)?.label || value
+  return value
+}
 
 /**
  * 下载导入模板
  */
 export function downloadImportTemplate() {
-  const headers = ['单位名称', '统一社会信用代码', '类别(星级酒店/非星级酒店/民宿/客栈/其他)', '省代码', '市代码', '区县代码', '详细地址', '经营主体类型', '证照状态(已办证/办理中/未办证)', '开业日期', '经营状态(正常营业/停业/装修中/暂停营业)', '客房数', '床位数', '建筑面积(㎡)', '是否有餐饮(是/否)', '是否有会议室(是/否)', '是否有停车场(是/否)', '是否有游泳池(是/否)', '是否有健身房(是/否)', '入住率(%)', '平均房价(元)', '从业人数']
+  const baseHeaders = ['单位名称', '统一社会信用代码', '类别(星级酒店/非星级酒店/民宿/客栈/其他)', '省代码', '市代码', '区县代码', '详细地址', '经营主体类型', '证照状态(已办证/办理中/未办证)', '开业日期', '经营状态(正常营业/停业/装修中/暂停营业)', '客房数', '床位数', '建筑面积(㎡)', '是否有餐饮(是/否)', '是否有会议室(是/否)', '是否有停车场(是/否)', '是否有游泳池(是/否)', '是否有健身房(是/否)', '入住率(%)', '平均房价(元)', '从业人数']
+  const collectionHeaders = COLLECTION_FIELDS.filter(field => !['photo', 'photos', 'signature'].includes(field.type)).map(field => field.label)
+  const headers = Array.from(new Set([...baseHeaders, ...collectionHeaders, '名录来源']))
   const ws = XLSX.utils.aoa_to_sheet([headers])
   ws['!cols'] = headers.map(() => ({ wch: 18 }))
   const wb = XLSX.utils.book_new()

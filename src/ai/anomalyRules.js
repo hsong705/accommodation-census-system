@@ -6,6 +6,7 @@
  *
  * 规则按行业常识 + 数学一致性设计，先于 AI 跑，避免给模型加噪声。
  */
+import { checkCollectionCompleteness } from '@/utils/completeness'
 
 /**
  * @typedef {Object} Anomaly
@@ -216,7 +217,13 @@ const RULES = [
  * @returns {Anomaly[]}
  */
 export function detectLocalAnomalies(formData) {
-  const issues = []
+  const completeness = checkCollectionCompleteness(formData)
+  const issues = completeness.issues.map(issue => ({
+    field: issue.field,
+    severity: issue.severity || 'error',
+    message: issue.message,
+    suggestion: issue.moduleTitle ? `请在「${issue.moduleTitle}」模块复核` : undefined,
+  }))
   for (const rule of RULES) {
     try {
       const r = rule(formData)
